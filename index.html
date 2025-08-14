@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leadership Strategic Question Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(ellipse at top, #0f0515 0%, #1a0a1a 30%, #2d1b2e 70%, #0f0515 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 15% 25%, rgba(80, 0, 0, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 85% 75%, rgba(139, 69, 19, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-section {
+            background: rgba(80, 0, 0, 0.15);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid rgba(80, 0, 0, 0.2);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .main-title {
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 600;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ffffff, #ffb3b3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .main-subtitle {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.75);
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        .status-bar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(15px);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .status-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        
+        .status-value .scale {
+            font-size: 0.5em;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 400;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            min-height: calc(100vh - 200px);
+        }
+
+        .sidebar {
+            background: rgba(80, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(80, 0, 0, 0.2);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+        }
+
+        .sidebar-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(139, 0, 0, 0.6), rgba(80, 0, 0, 0.4));
+            border-radius: 0 3px 3px 0;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffb3b3;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-content {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+        }
+        .sidebar-content ul {
+            list-style-position: inside;
+            padding-left: 5px;
+        }
+        .sidebar-content li { margin-bottom: 10px; }
+
+        .main-panel {
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scenario-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .scenario-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            background: rgba(80, 0, 0, 0.2);
+            border-color: rgba(255, 179, 179, 0.3);
+        }
+        .scenario-card h3 {
+            color: #ffb3b3;
+            margin-bottom: 10px;
+        }
+
+        .decision-phase {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(80, 0, 0, 0.3);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .phase-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: linear-gradient(135deg, rgba(80, 0, 0, 0.2), rgba(139, 0, 0, 0.15));
+        }
+
+        .phase-title { font-size: 20px; font-weight: 600; color: #ffffff; }
+        .phase-description { color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.5; }
+        .phase-content { padding: 25px 30px; }
+        
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffb3b3;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .choice-option {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px; padding: 15px; cursor: pointer;
+            transition: all 0.3s ease; margin-bottom: 12px;
+        }
+        .choice-option:hover {
+            background: rgba(46, 204, 113, 0.1); border-color: rgba(46, 204, 113, 0.3);
+            transform: translateX(4px);
+        }
+        .choice-option.correct {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+        .choice-option.incorrect {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .choice-option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .choice-text { font-size: 14px; color: rgba(255, 255, 255, 0.9); }
+        .choice-label { font-weight: 600; color: #e8d5b7; margin-bottom: 6px; font-size: 13px; }
+
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2ecc71, #27ae60); color: white;
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(46, 204, 113, 0.4); }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+
+        .results-panel { display: none; }
+        .results-panel.show { display: block; animation: fadeInUp 0.8s; }
+
+        .scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 30px 0; }
+        .score-card { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 20px; text-align: center; }
+        .score-value { font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+        .score-label { font-size: 11px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 1px; }
+
+        .feedback-section { background: rgba(46, 204, 113, 0.08); border: 1px solid rgba(46, 204, 113, 0.15); border-radius: 14px; padding: 20px; }
+        .feedback-title { font-size: 16px; font-weight: 600; color: #2ecc71; margin-bottom: 12px; }
+        .feedback-content { font-size: 14px; }
+        .next-step-section { text-align: center; margin-top: 30px; }
+
+        @media (max-width: 1024px) {
+            .main-content { grid-template-columns: 1fr; }
+            .sidebar { order: 2; border-right: none; border-top: 1px solid rgba(80, 0, 0, 0.2); }
+        }
+        @media (max-width: 768px) {
+            .scores-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header-section">
+            <h1 class="main-title">Leadership Strategic Question Generator</h1>
+            <p class="main-subtitle">From Problems to Patterns to Possibilities</p>
+        </header>
+        <div class="status-bar">
+            <div class="status-item">
+                <div id="patternScore" class="status-value"><span>--</span><span class="scale"> / 100</span></div>
+                <div>Pattern Recognition</div>
+            </div>
+            <div class="status-item">
+                <div id="qualityScore" class="status-value"><span>--</span><span class="scale"> / 100</span></div>
+                <div>Question Quality</div>
+            </div>
+            <div class="status-item">
+                <div id="applicationScore" class="status-value"><span>--</span><span class="scale"> / 100</span></div>
+                <div>Context Application</div>
+            </div>
+        </div>
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Question Quality Framework</h3>
+                    <div class="sidebar-content">
+                        <ul>
+                            <li><strong>Problem-Level (Basic):</strong> Focuses on fixing the immediate, visible issue.</li>
+                            <li><strong>Pattern-Level (Intermediate):</strong> Asks what recurring theme this problem is a part of.</li>
+                            <li><strong>Strategic-Level (Advanced):</strong> Questions the underlying system that allows the pattern to exist.</li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+            <main class="main-panel">
+                <div id="intro" class="tab-content active">
+                    <h2 style="color: #ffb3b3; margin-bottom: 20px; text-align: center;">Select a Leadership Scenario</h2>
+                    <div class="scenario-selection-grid">
+                        <!-- Scenario cards injected here -->
+                    </div>
+                </div>
+
+                <div id="scenario" class="tab-content">
+                    <!-- Scenario content will be injected here -->
+                </div>
+
+                <div id="results" class="tab-content results-panel">
+                     <div class="phase-header" style="text-align:center;">
+                        <h2 class="phase-title">Scenario Complete</h2>
+                    </div>
+                    <div class="scores-grid">
+                        <div class="score-card">
+                            <div class="score-value" id="finalPattern">--</div>
+                            <div class="score-label">Pattern Recognition</div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-value" id="finalQuality">--</div>
+                            <div class="score-label">Question Quality</div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-value" id="finalApplication">--</div>
+                            <div class="score-label">Context Application</div>
+                        </div>
+                    </div>
+                    <div class="feedback-section">
+                        <h3 class="feedback-title">Performance Debrief</h3>
+                        <div class="feedback-content" id="feedbackContent"></div>
+                    </div>
+                    <div class="next-step-section">
+                        <button class="btn btn-secondary" id="backToMenuBtn">Back to Scenarios</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scenarioContainer = document.getElementById('scenario');
+            const introContainer = document.getElementById('intro');
+            const resultsContainer = document.getElementById('results');
+
+            let scores;
+
+            const scenarios = [
+                {
+                    title: "Team Performance Coordination",
+                    situation: "Your team consistently struggles to meet deadlines despite individual competence. Last-minute coordination issues are common, affecting the quality of the final work.",
+                    correctPattern: "coordination",
+                    patternChoices: [
+                        { type: "coordination", text: "This is a recurring issue with how the team integrates their work." },
+                        { type: "resource", text: "The team likely lacks the necessary tools or personnel to succeed." },
+                        { type: "communication", text: "The core issue is a failure in how information is shared." }
+                    ],
+                    questionChoices: [
+                        { quality: "problem", text: "How do we fix this specific deadline issue right now?", effects: { quality: 30, application: 30 } },
+                        { quality: "pattern", text: "What coordination patterns are causing us to repeatedly miss deadlines?", effects: { quality: 70, application: 60 } },
+                        { quality: "strategic", text: "What system changes would improve how our team coordinates on all future projects?", effects: { quality: 100, application: 100 } }
+                    ]
+                },
+                {
+                    title: "Information and Decision Flow Issues",
+                    situation: "Important decisions are made in leadership meetings, but team members on the ground seem unclear about the implications, leading to hesitant or incorrect actions.",
+                    correctPattern: "communication",
+                    patternChoices: [
+                        { type: "coordination", text: "The team is failing to work together after decisions are made." },
+                        { type: "resource", text: "The team doesn't have the right information resources (like a wiki or shared drive)." },
+                        { type: "communication", text: "The way decisions are communicated from leadership to the team is broken." }
+                    ],
+                    questionChoices: [
+                        { quality: "problem", text: "How do we clarify the last decision that was made?", effects: { quality: 30, application: 30 } },
+                        { quality: "pattern", text: "What communication patterns lead to confusion after decisions are announced?", effects: { quality: 70, application: 60 } },
+                        { quality: "strategic", text: "How should we redesign our decision-making and information flow system to ensure clarity for everyone?", effects: { quality: 100, application: 100 } }
+                    ]
+                },
+                {
+                    title: "Resource and Support Coordination",
+                    situation: "Team members repeatedly complain about struggling to get what they need, citing training gaps, delays in getting approvals, or lack of access to necessary tools.",
+                    correctPattern: "resource",
+                    patternChoices: [
+                        { type: "coordination", text: "The team isn't coordinating their requests for support properly." },
+                        { type: "resource", text: "The system for providing resources and support is inefficient or inadequate." },
+                        { type: "communication", text: "The team isn't communicating their needs clearly enough." }
+                    ],
+                    questionChoices: [
+                        { quality: "problem", text: "How can I get this specific team member the tool they need today?", effects: { quality: 30, application: 30 } },
+                        { quality: "pattern", text: "What resource and support patterns are affecting multiple people on the team?", effects: { quality: 70, application: 60 } },
+                        { quality: "strategic", text: "What changes to our resource planning and support systems would empower the entire team?", effects: { quality: 100, application: 100 } }
+                    ]
+                }
+            ];
+
+            function updateStatusBars() {
+                document.getElementById('patternScore').innerHTML = `<span>${scores.pattern}</span><span class="scale"> / 100</span>`;
+                document.getElementById('qualityScore').innerHTML = `<span>${scores.quality}</span><span class="scale"> / 100</span>`;
+                document.getElementById('applicationScore').innerHTML = `<span>${scores.application}</span><span class="scale"> / 100</span>`;
+            }
+
+            function renderScenario(scenarioId) {
+                const scenario = scenarios[scenarioId];
+                
+                let patternChoicesHTML = '';
+                scenario.patternChoices.forEach((choice) => {
+                    patternChoicesHTML += `
+                        <div class="choice-option pattern-choice" data-pattern-type="${choice.type}">
+                            <div class="choice-text">${choice.text}</div>
+                        </div>
+                    `;
+                });
+
+                let questionChoicesHTML = '';
+                 scenario.questionChoices.forEach((choice, index) => {
+                    questionChoicesHTML += `
+                        <div class="choice-option question-choice" data-choice-index="${index}">
+                             <div class="choice-label">${choice.quality.charAt(0).toUpperCase() + choice.quality.slice(1)}-Level Question</div>
+                            <div class="choice-text">${choice.text}</div>
+                        </div>
+                    `;
+                });
+
+                scenarioContainer.innerHTML = `
+                    <div class="decision-phase">
+                        <div class="phase-header">
+                            <h3 class="phase-title">${scenario.title}</h3>
+                            <p class="phase-description">${scenario.situation}</p>
+                        </div>
+                        <div class="phase-content">
+                            <div id="pattern-recognition-step">
+                                <h4 class="step-title">Step 1: Identify the Underlying Pattern</h4>
+                                ${patternChoicesHTML}
+                            </div>
+                            <div id="question-generation-step" style="display:none; margin-top: 30px;">
+                                <h4 class="step-title">Step 2: Formulate a Strategic Question</h4>
+                                ${questionChoicesHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.pattern-choice').forEach(option => {
+                    option.addEventListener('click', (e) => handlePatternChoice(e, scenario.correctPattern));
+                });
+                document.querySelectorAll('.question-choice').forEach(option => {
+                    option.addEventListener('click', (e) => handleQuestionChoice(e, scenario.questionChoices));
+                });
+            }
+
+            function handlePatternChoice(event, correctPattern) {
+                const chosenPattern = event.currentTarget.dataset.patternType;
+                
+                if (chosenPattern === correctPattern) {
+                    scores.pattern = 100;
+                    event.currentTarget.classList.add('correct');
+                } else {
+                    scores.pattern = 0;
+                    event.currentTarget.classList.add('incorrect');
+                    // Show the correct one
+                    document.querySelector(`.pattern-choice[data-pattern-type="${correctPattern}"]`).classList.add('correct');
+                }
+                updateStatusBars();
+
+                document.querySelectorAll('.pattern-choice').forEach(btn => btn.classList.add('disabled'));
+                document.getElementById('question-generation-step').style.display = 'block';
+            }
+
+            function handleQuestionChoice(event, questionChoices) {
+                 const choiceIndex = parseInt(event.currentTarget.dataset.choiceIndex);
+                 const effects = questionChoices[choiceIndex].effects;
+
+                 scores.quality = effects.quality;
+                 scores.application = effects.application;
+                 updateStatusBars();
+
+                 document.querySelectorAll('.question-choice').forEach(btn => btn.classList.add('disabled'));
+                 event.currentTarget.classList.add('correct'); // Highlight the chosen one
+
+                 setTimeout(showResults, 1200);
+            }
+            
+            function getFeedback(score, high, mid, low) {
+                if (score >= 90) return high;
+                if (score >= 60) return mid;
+                return low;
+            }
+
+            function showResults() {
+                scenarioContainer.classList.remove('active');
+                resultsContainer.classList.add('active');
+
+                document.getElementById('finalPattern').textContent = scores.pattern;
+                document.getElementById('finalQuality').textContent = scores.quality;
+                document.getElementById('finalApplication').textContent = scores.application;
+
+                const patternFeedback = scores.pattern === 100 ? "Excellent! You correctly identified the underlying pattern beyond the surface-level problem." : "This was a tricky one. The key is to look for the recurring theme, not just the single event.";
+                const qualityFeedback = getFeedback(scores.quality, "Excellent! You formulated a truly strategic question that opens up new possibilities.", "Solid! You moved beyond the immediate problem to address the pattern.", "A good start! This question addresses the immediate problem, but try to think bigger picture next time.");
+                
+                document.getElementById('feedbackContent').innerHTML = `
+                    <p><strong>Pattern Recognition:</strong> ${patternFeedback}</p>
+                    <p><strong>Question Quality:</strong> ${qualityFeedback}</p>
+                `;
+            }
+
+            function startScenario(scenarioId) {
+                scores = { pattern: 0, quality: 0, application: 0 };
+                updateStatusBars();
+                introContainer.classList.remove('active');
+                resultsContainer.classList.remove('active');
+                scenarioContainer.classList.add('active');
+                renderScenario(scenarioId);
+            }
+            
+            function showIntro() {
+                const grid = introContainer.querySelector('.scenario-selection-grid');
+                grid.innerHTML = '';
+                scenarios.forEach((scenario, index) => {
+                    grid.innerHTML += `
+                        <div class="scenario-card" data-scenario-id="${index}">
+                            <h3>${scenario.title}</h3>
+                            <p style="font-size: 13px;">${scenario.situation.substring(0, 100)}...</p>
+                        </div>
+                    `;
+                });
+                 document.querySelectorAll('.scenario-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        startScenario(parseInt(e.currentTarget.dataset.scenarioId));
+                    });
+                });
+            }
+
+            document.getElementById('backToMenuBtn').addEventListener('click', () => {
+                 resultsContainer.classList.remove('active');
+                 introContainer.classList.add('active');
+                 scores = { pattern: '--', quality: '--', application: '--' };
+                 updateStatusBars();
+            });
+            
+            // Initial setup
+            showIntro();
+            scores = { pattern: '--', quality: '--', application: '--' };
+            updateStatusBars();
+        });
+    </script>
+</body>
+</html>
